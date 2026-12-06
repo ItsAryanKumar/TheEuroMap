@@ -13,6 +13,7 @@ import AppShell from "@components/app/AppShell.astro";
 import config from "@util/themeConfig";
 import SidebarShell from "@components/app/SidebarShell.astro";
 import TitleHeader from "@components/listings/TitleHeader.astro";
+import { stars as starString, reviewText, openStatusLabel } from "@util/euroMap";
 
 const siteTitle = themeConfig.general.title;
 const title = frontmatter?.title || siteTitle;
@@ -28,7 +29,7 @@ const categorySlug = (frontmatter?.category || "").toLowerCase().replace(/[^a-z0
 const mapsUrl = frontmatter?.address
   ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(frontmatter.title + " " + frontmatter.address)}`
   : null;
-const stars = frontmatter?.rating ? "★".repeat(Math.round(frontmatter.rating)) : "";
+const stars = starString(frontmatter?.rating);
 ---
 
 <BaseLayout title={title} description={description} slug={slug}>
@@ -48,13 +49,15 @@ const stars = frontmatter?.rating ? "★".repeat(Math.round(frontmatter.rating))
           )}
           {frontmatter?.rating && (
             <p class="mt-4 text-lg">
-              {stars} {frontmatter.rating} ({frontmatter.review_count || 0} Google reviews)
+              {stars} {frontmatter.rating} ({reviewText(frontmatter.review_count)})
               {frontmatter?.city && <> · <a href={`/city/${citySlug}/`}>{frontmatter.city}</a></>}
               {frontmatter?.category && <> · <a href={`/category/${categorySlug}/`}>{frontmatter.category}</a></>}
             </p>
           )}
           {frontmatter?.address && <p class="mt-2">{frontmatter.address}</p>}
           {frontmatter?.phone && <p class="mt-1">Phone: <a href={`tel:${frontmatter.phone}`}>{frontmatter.phone}</a></p>}
+          {link && <p class="mt-1">Website: <a href={link} target="_blank" rel="noopener">{linkText}</a></p>}
+          {frontmatter?.open_status && <p class="mt-1">Currently: {openStatusLabel(frontmatter.open_status)} (last checked 6 December 2026)</p>}
           {mapsUrl && <p class="mt-1"><a href={mapsUrl} target="_blank" rel="noopener">Get directions on Google Maps</a></p>}
           {frontmatter?.category && frontmatter?.city && (
             <p class="mt-4"><a href={`/city/${citySlug}/category/${categorySlug}/`}>More {frontmatter.category} in {frontmatter.city}</a></p>
@@ -69,7 +72,8 @@ const stars = frontmatter?.rating ? "★".repeat(Math.round(frontmatter.rating))
                 {related.map((r: any) => (
                   <li class="mb-2">
                     <a href={`/${r.id}/`}>{r.title}</a>
-                    {r.rating ? ` — ${r.rating}★ (${r.review_count || 0} reviews)` : ""}
+                    {r.rating ? ` — ${r.rating}★ (${reviewText(r.review_count)})` : ""}
+                    {r.category ? ` · ${r.category}` : ""}
                     {r.city ? ` · ${r.city}` : ""}
                   </li>
                 ))}
@@ -103,13 +107,15 @@ const stars = frontmatter?.rating ? "★".repeat(Math.round(frontmatter.rating))
           )}
           {frontmatter?.rating && (
             <p class="mt-4 text-lg">
-              {stars} {frontmatter.rating} ({frontmatter.review_count || 0} Google reviews)
+              {stars} {frontmatter.rating} ({reviewText(frontmatter.review_count)})
               {frontmatter?.city && <> · <a href={`/city/${citySlug}/`}>{frontmatter.city}</a></>}
               {frontmatter?.category && <> · <a href={`/category/${categorySlug}/`}>{frontmatter.category}</a></>}
             </p>
           )}
           {frontmatter?.address && <p class="mt-2">{frontmatter.address}</p>}
           {frontmatter?.phone && <p class="mt-1">Phone: <a href={`tel:${frontmatter.phone}`}>{frontmatter.phone}</a></p>}
+          {link && <p class="mt-1">Website: <a href={link} target="_blank" rel="noopener">{linkText}</a></p>}
+          {frontmatter?.open_status && <p class="mt-1">Currently: {openStatusLabel(frontmatter.open_status)} (last checked 6 December 2026)</p>}
           {mapsUrl && <p class="mt-1"><a href={mapsUrl} target="_blank" rel="noopener">Get directions on Google Maps</a></p>}
           <AppProse>
             <slot />
@@ -121,7 +127,8 @@ const stars = frontmatter?.rating ? "★".repeat(Math.round(frontmatter.rating))
                 {related.map((r: any) => (
                   <li class="mb-2">
                     <a href={`/${r.id}/`}>{r.title}</a>
-                    {r.rating ? ` — ${r.rating}★ (${r.review_count || 0} reviews)` : ""}
+                    {r.rating ? ` — ${r.rating}★ (${reviewText(r.review_count)})` : ""}
+                    {r.category ? ` · ${r.category}` : ""}
                     {r.city ? ` · ${r.city}` : ""}
                   </li>
                 ))}

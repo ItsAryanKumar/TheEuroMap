@@ -31,6 +31,25 @@ const navigation = [
       { title: "Paris", link: "/city/paris" },
       { title: "Berlin", link: "/city/berlin" },
       { title: "Madrid", link: "/city/madrid" },
+      { title: "Barcelona", link: "/city/barcelona" },
+      { title: "Rome", link: "/city/rome" },
+      { title: "Milan", link: "/city/milan" },
+      { title: "Amsterdam", link: "/city/amsterdam" },
+      { title: "Dublin", link: "/city/dublin" },
+      { title: "Vienna", link: "/city/vienna" },
+      { title: "Prague", link: "/city/prague" },
+      { title: "Lisbon", link: "/city/lisbon" },
+      { title: "Athens", link: "/city/athens" },
+      { title: "Budapest", link: "/city/budapest" },
+      { title: "Warsaw", link: "/city/warsaw" },
+      { title: "Stockholm", link: "/city/stockholm" },
+      { title: "Copenhagen", link: "/city/copenhagen" },
+      { title: "Brussels", link: "/city/brussels" },
+      { title: "Zurich", link: "/city/zurich" },
+      { title: "Munich", link: "/city/munich" },
+      { title: "Manchester", link: "/city/manchester" },
+      { title: "Edinburgh", link: "/city/edinburgh" },
+      { title: "Birmingham", link: "/city/birmingham" },
     ],
   },
   {
@@ -40,6 +59,10 @@ const navigation = [
       { title: "Cafes", link: "/category/cafes" },
       { title: "Hotels", link: "/category/hotels" },
       { title: "Gyms", link: "/category/gyms" },
+      { title: "Pubs", link: "/category/pubs" },
+      { title: "Salons", link: "/category/salons" },
+      { title: "Shopping", link: "/category/shopping" },
+      { title: "Services", link: "/category/services" },
     ],
   },
   {
@@ -68,7 +91,7 @@ const navigation = [
           {
             socials.map((item, index) => (
               <a href={item?.link} class="text-gray-400 hover:text-gray-500">
-                <span class="sr-only">{item}</span>
+                <span class="sr-only">{socialNames[index]}</span>
                 <Icon
                   name={
                     config.ui.icons[

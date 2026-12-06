@@ -279,5 +279,6 @@ href = "https://aryankr.com/submit"
 [footer]
 description = "The Euro Map by Aryan Kr — the best-rated businesses across Europe, with Google ratings, addresses and phone numbers."
 
-[footer.socials.x]
-link = "https://x.com/"
+# No social accounts yet — the socials table must exist (even empty) for
+# the settings schema, but no icon is rendered when it is empty.
+[footer.socials]

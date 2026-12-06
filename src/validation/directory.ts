@@ -18,7 +18,7 @@ export const directorySchema = (imageSchema: z.ZodTypeAny) =>
     // Nullable: the merged directory.json uses null (not omission)
     // for missing review_count / address / phone / price_level /
     // open_status, so these must accept null as well as omission.
-    rating: z.number().min(0).max(5).optional(),
+    rating: z.number().min(0).max(5).nullable().optional(),
     review_count: z.number().int().min(0).nullable().optional(),
     address: z.string().nullable().optional(),
     phone: z.string().nullable().optional(),

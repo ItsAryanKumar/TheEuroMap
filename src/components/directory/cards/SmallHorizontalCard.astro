@@ -10,20 +10,18 @@ const type = "small-horizontal";
   href={href}
 >
   { myItem.featured ? <DirectoryFeaturedTag class="ml-6"  /> : <></> }
-  <div class="flex-none mr-3 rounded-none w-16 h-16 overflow-hidden">
-    {
-      myItem.image ? (
+  {
+    myItem.image && (
+      <div class="flex-none mr-3 rounded-none w-16 h-16 overflow-hidden">
         <Image
           class="w-16 h-16 object-cover"
           src={myItem.image}
           alt={myItem.title}
           loading="lazy"
         />
-      ) : (
-        <div class="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded-lg" />
-      )
-    }
-  </div>
+      </div>
+    )
+  }
 
   <div class="flex-grow">
     <div class="flex items-center justify-between mb-0.5">

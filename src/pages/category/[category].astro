@@ -1,8 +1,11 @@
 ---
-// The Euro Map — NEW src/pages/category/[category].astro
+// The Euro Map — src/pages/category/[category].astro
 // One SEO page per category Europe-wide, grouped by city.
+// Listings are ordered by a review-weighted rating.
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
+import AppShell from "@components/app/AppShell.astro";
+import { slugify, sortByTop, categoryLabel, reviewText } from "@util/euroMap";
 
 export async function getStaticPaths() {
   const listings = await getCollection("directory");
@@ -11,36 +14,39 @@ export async function getStaticPaths() {
 }
 
 const { category } = Astro.params;
+const label = categoryLabel(category as string);
 const all = await getCollection("directory");
-const inCat = all
-  .filter((l: any) => l.data?.category === category)
-  .sort((a: any, b: any) => (b.data?.rating || 0) - (a.data?.rating || 0));
+const inCat = sortByTop(all.filter((l: any) => l.data?.category === category));
 const cities = [...new Set(inCat.map((l: any) => l.data?.city).filter(Boolean))];
-const title = `Best ${category} in Europe | The Euro Map by Aryan Kr`;
-const description = `Find the best-rated ${category} across Europe, with Google ratings, addresses and phone numbers.`;
+const title = `Best ${label} in Europe | The Euro Map by Aryan Kr`;
+const description = `Find the best-rated ${category} across Europe, with Google ratings and addresses. ${inCat.length} listings.`;
 ---
 
 <BaseLayout title={title} description={description} slug={`category/${category}`}>
-  <main class="max-w-4xl mx-auto py-16 px-4">
-    <nav aria-label="Breadcrumb" class="text-sm text-gray-500 mb-6"><a href="/">Home</a> &gt; {category}</nav>
-    <h1 class="font-bold text-4xl mb-2 capitalize">{category} in Europe</h1>
-    <p class="text-gray-500 mb-8">{description} {inCat.length} listings.</p>
-    <h2 class="font-bold text-2xl mb-4">Cities with {category}</h2>
-    <ul class="mb-8">
-      {cities.map((c: any) => {
-        const s = c.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        return <li><a href={`/city/${s}/category/${category}/`}>{category} in {c}</a></li>;
-      })}
-    </ul>
-    <h2 class="font-bold text-2xl mb-4">Top-rated {category}</h2>
-    <ul>
-      {inCat.map((l: any) => (
-        <li class="mb-3">
-          <a href={`/${l.id}/`}>{l.data.title}</a>
-          {l.data.rating ? ` — ${l.data.rating}★ (${l.data.review_count || 0} reviews)` : ""}
-          {l.data.city ? ` · ${l.data.city}` : ""}
-        </li>
-      ))}
-    </ul>
-  </main>
+  <AppShell>
+    <main class="max-w-4xl mx-auto py-16 px-4">
+      <nav aria-label="Breadcrumb" class="text-sm text-gray-500 mb-6"><a href="/">Home</a> &gt; {label}</nav>
+      <h1 class="font-bold text-4xl mb-2">{label} in Europe</h1>
+      <p class="text-gray-500 mb-8">{description}</p>
+      <h2 class="font-bold text-2xl mb-4">Cities with {label}</h2>
+      <ul class="mb-8">
+        {cities.map((c: any) => {
+          const s = slugify(c);
+          return <li><a href={`/city/${s}/category/${category}/`}>{label} in {c}</a></li>;
+        })}
+      </ul>
+      <h2 class="font-bold text-2xl mb-4">Top-rated {label}</h2>
+      <p class="text-sm text-gray-500 mb-4">Ordered by Google rating, weighted by how many reviews each business has.</p>
+      <ul>
+        {inCat.map((l: any) => (
+          <li class="mb-3">
+            <a href={`/${l.id}/`}>{l.data.title}</a>
+            {l.data.rating ? ` — ${l.data.rating}★ (${reviewText(l.data.review_count)})` : ""}
+            {l.data.city ? ` · ${l.data.city}` : ""}
+            {l.data.phone ? ` · ${l.data.phone}` : ""}
+          </li>
+        ))}
+      </ul>
+    </main>
+  </AppShell>
 </BaseLayout>

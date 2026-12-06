@@ -10,6 +10,7 @@ import { render } from "astro:content";
 import Sidebar from "@layouts/Sidebar.astro";
 import Landing from "@layouts/Landing.astro";
 import { getRootPages } from "@lib/getRootPages";
+import { weightedScore } from "@util/euroMap";
 
 const { slug } = Astro.params;
 const { entry, related } = Astro.props;
@@ -24,23 +25,42 @@ export async function getStaticPaths() {
   return combined.map((entry: any) => {
     let mySlug: string = entry.id;
     if (mySlug === "index") mySlug = "/";
-    // Related businesses: same city first, then same category in the
-    // same country, then same category Europe-wide. Max 5, never itself.
+    // Related businesses: same city AND same category first, then same
+    // city, then same category elsewhere. Each tier is ordered by a
+    // review-weighted rating. Max 5, never itself.
     let related: any[] = [];
     const d: any = entry.data || {};
     if (d.city || d.category) {
-      const sameCity = allListings.filter(
-        (o: any) => o.id !== entry.id && d.city && o.data?.city === d.city
+      const byScore = (list: any[]) =>
+        [...list].sort(
+          (a: any, b: any) =>
+            weightedScore(b.data?.rating, b.data?.review_count) -
+            weightedScore(a.data?.rating, a.data?.review_count)
+        );
+      const sameCityCategory = byScore(
+        allListings.filter(
+          (o: any) =>
+            o.id !== entry.id && d.city && d.category &&
+            o.data?.city === d.city && o.data?.category === d.category
+        )
       );
-      const sameCategory = allListings.filter(
-        (o: any) =>
-          o.id !== entry.id &&
-          d.category &&
-          o.data?.category === d.category &&
-          o.data?.city !== d.city
+      const sameCity = byScore(
+        allListings.filter(
+          (o: any) =>
+            o.id !== entry.id && d.city && o.data?.city === d.city &&
+            o.data?.category !== d.category
+        )
       );
-      related = [...sameCity, ...sameCategory]
-        .sort((a: any, b: any) => (b.data?.rating || 0) - (a.data?.rating || 0))
+      const sameCategory = byScore(
+        allListings.filter(
+          (o: any) =>
+            o.id !== entry.id &&
+            d.category &&
+            o.data?.category === d.category &&
+            o.data?.city !== d.city
+        )
+      );
+      related = [...sameCityCategory, ...sameCity, ...sameCategory]
         .slice(0, 5)
         .map((o: any) => ({
           id: o.id,

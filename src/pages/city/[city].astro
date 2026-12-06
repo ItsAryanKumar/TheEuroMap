@@ -1,9 +1,13 @@
 ---
-// The Euro Map — NEW src/pages/city/[city].astro
+// The Euro Map — src/pages/city/[city].astro
 // One SEO page per city, linking to every business in that city,
 // every category in that city, its country page, and other cities.
+// Listings are ordered by a review-weighted rating, so a 5.0 from
+// 1 review does not outrank a 4.9 from thousands of reviews.
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
+import AppShell from "@components/app/AppShell.astro";
+import { slugify, sortByTop, categoryLabel, reviewText } from "@util/euroMap";
 
 export async function getStaticPaths() {
   const listings = await getCollection("directory");
@@ -11,57 +15,61 @@ export async function getStaticPaths() {
   for (const l of listings) {
     const city = (l.data as any)?.city;
     if (!city) continue;
-    const slug = city.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    if (!cities.has(slug)) cities.set(slug, { city, country: (l.data as any)?.country, countrySlug: ((l.data as any)?.country || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") });
+    const slug = slugify(city);
+    if (!cities.has(slug)) cities.set(slug, { city, country: (l.data as any)?.country, countrySlug: slugify((l.data as any)?.country || "") });
   }
   return [...cities.entries()].map(([slug, info]) => ({ params: { city: slug }, props: { ...info } }));
 }
 
-const { city } = Astro.params;
-const { country, countrySlug } = Astro.props as any;
+const { city: citySlug } = Astro.params;
+const { city, country, countrySlug } = Astro.props as any;
 const all = await getCollection("directory");
-const inCity = all
-  .filter((l: any) => (l.data?.city || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === city)
-  .sort((a: any, b: any) => (b.data?.rating || 0) - (a.data?.rating || 0));
+const inCity = sortByTop(
+  all.filter((l: any) => slugify(l.data?.city || "") === citySlug)
+);
 const categories = [...new Set(inCity.map((l: any) => l.data?.category).filter(Boolean))];
 const otherCities = [...new Set(all.map((l: any) => l.data?.city).filter(Boolean))]
   .filter((c: any) => c !== city)
-  .slice(0, 10);
+  .sort();
 const title = `Best businesses in ${city} | The Euro Map by Aryan Kr`;
-const description = `Find the best-rated businesses in ${city}, ${country} — restaurants, cafes, hotels, gyms and more, with Google ratings, addresses and phone numbers.`;
+const description = `Find the best-rated businesses in ${city}, ${country} — restaurants, cafes, hotels, gyms, pubs, salons, shops and services, with Google ratings and addresses. ${inCity.length} listings.`;
 ---
 
-<BaseLayout title={title} description={description} slug={`city/${city}`}>
-  <main class="max-w-4xl mx-auto py-16 px-4">
-    <nav aria-label="Breadcrumb" class="text-sm text-gray-500 mb-6">
-      <a href="/">Home</a> &gt; {country && <a href={`/country/${countrySlug}/`}>{country}</a>} &gt; {city}
-    </nav>
-    <h1 class="font-bold text-4xl mb-2">Businesses in {city}</h1>
-    <p class="text-gray-500 mb-8">{description} {inCity.length} listings.</p>
-    <h2 class="font-bold text-2xl mb-4">Categories in {city}</h2>
-    <ul class="mb-8">
-      {categories.map((cat: any) => (
-        <li><a href={`/city/${city}/category/${cat}/`}>{cat} in {city}</a></li>
-      ))}
-      <li><a href={`/category/`}>All categories across Europe</a></li>
-    </ul>
-    <h2 class="font-bold text-2xl mb-4">Top-rated in {city}</h2>
-    <ul>
-      {inCity.map((l: any) => (
-        <li class="mb-3">
-          <a href={`/${l.id}/`}>{l.data.title}</a>
-          {l.data.rating ? ` — ${l.data.rating}★ (${l.data.review_count || 0} reviews)` : ""}
-          {l.data.category ? ` · ${l.data.category}` : ""}
-          {l.data.address ? ` · ${l.data.address}` : ""}
-        </li>
-      ))}
-    </ul>
-    <h2 class="font-bold text-2xl mt-10 mb-4">Explore other cities</h2>
-    <ul>
-      {otherCities.map((c: any) => {
-        const s = c.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-        return <li><a href={`/city/${s}/`}>{c}</a></li>;
-      })}
-    </ul>
-  </main>
+<BaseLayout title={title} description={description} slug={`city/${citySlug}`}>
+  <AppShell>
+    <main class="max-w-4xl mx-auto py-16 px-4">
+      <nav aria-label="Breadcrumb" class="text-sm text-gray-500 mb-6">
+        <a href="/">Home</a> &gt; {country && <a href={`/country/${countrySlug}/`}>{country}</a>} &gt; {city}
+      </nav>
+      <h1 class="font-bold text-4xl mb-2">Businesses in {city}</h1>
+      <p class="text-gray-500 mb-8">{description}</p>
+      <h2 class="font-bold text-2xl mb-4">Categories in {city}</h2>
+      <ul class="mb-8">
+        {categories.map((cat: any) => (
+          <li><a href={`/city/${citySlug}/category/${cat}/`}>{categoryLabel(cat)} in {city}</a></li>
+        ))}
+        <li><a href={`/category/`}>All categories across Europe</a></li>
+      </ul>
+      <h2 class="font-bold text-2xl mb-4">Top-rated in {city}</h2>
+      <p class="text-sm text-gray-500 mb-4">Ordered by Google rating, weighted by how many reviews each business has.</p>
+      <ul>
+        {inCity.map((l: any) => (
+          <li class="mb-3">
+            <a href={`/${l.id}/`}>{l.data.title}</a>
+            {l.data.rating ? ` — ${l.data.rating}★ (${reviewText(l.data.review_count)})` : ""}
+            {l.data.category ? ` · ${categoryLabel(l.data.category)}` : ""}
+            {l.data.address ? ` · ${l.data.address}` : ""}
+            {l.data.phone ? ` · ${l.data.phone}` : ""}
+          </li>
+        ))}
+      </ul>
+      <h2 class="font-bold text-2xl mt-10 mb-4">Explore other cities</h2>
+      <ul>
+        {otherCities.map((c: any) => {
+          const s = slugify(c);
+          return <li><a href={`/city/${s}/`}>{c}</a></li>;
+        })}
+      </ul>
+    </main>
+  </AppShell>
 </BaseLayout>
