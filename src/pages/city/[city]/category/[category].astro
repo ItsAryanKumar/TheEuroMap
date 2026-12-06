@@ -1,0 +1,106 @@
+---
+// The Euro Map — NEW src/pages/city/[city]/category/[category].astro
+// One SEO page per city + category combination that actually has
+// businesses, listing them with ratings, addresses and phone numbers,
+// and linking back to the city page, the Europe-wide category page,
+// and related city + category pages.
+import { getCollection } from "astro:content";
+import BaseLayout from "@layouts/BaseLayout.astro";
+
+const slugify = (s: string) =>
+  s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+export async function getStaticPaths() {
+  // Note: helpers defined in the page frontmatter are not in scope here,
+  // so the slug logic is inlined in this function.
+  const slug = (s: string) =>
+    s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const listings = await getCollection("directory");
+  const combos = new Map<string, any>();
+  for (const l of listings) {
+    const city = (l.data as any)?.city;
+    const category = (l.data as any)?.category;
+    if (!city || !category) continue;
+    const citySlug = slug(city);
+    const key = `${citySlug}|${category}`;
+    if (!combos.has(key)) {
+      combos.set(key, {
+        city,
+        citySlug,
+        country: (l.data as any)?.country,
+        countrySlug: slug((l.data as any)?.country || ""),
+        category,
+      });
+    }
+  }
+  return [...combos.entries()].map(([key, info]) => ({
+    params: { city: info.citySlug, category: info.category },
+    props: { ...info },
+  }));
+}
+
+const { city: citySlug, category } = Astro.params;
+const { city, country, countrySlug } = Astro.props as any;
+const all = await getCollection("directory");
+const inCombo = all
+  .filter(
+    (l: any) =>
+      slugify(l.data?.city || "") === citySlug && l.data?.category === category
+  )
+  .sort((a: any, b: any) => (b.data?.rating || 0) - (a.data?.rating || 0));
+const categoryLabel = category.charAt(0).toUpperCase() + category.slice(1);
+const otherCategories = [
+  ...new Set(
+    all
+      .filter((l: any) => slugify(l.data?.city || "") === citySlug)
+      .map((l: any) => l.data?.category)
+      .filter(Boolean)
+  ),
+].filter((c: any) => c !== category);
+const sameCategoryOtherCities = [
+  ...new Map(
+    all
+      .filter((l: any) => l.data?.category === category && slugify(l.data?.city || "") !== citySlug)
+      .map((l: any) => [slugify(l.data?.city || ""), l.data?.city])
+  ).entries(),
+].slice(0, 10);
+const title = `${categoryLabel} in ${city}, ${country} | The Euro Map by Aryan Kr`;
+const description = `Find the best-rated ${category} in ${city}, ${country} — with Google ratings, addresses and phone numbers. ${inCombo.length} listings.`;
+---
+
+<BaseLayout title={title} description={description} slug={`city/${citySlug}/category/${category}`}>
+  <main class="max-w-4xl mx-auto py-16 px-4">
+    <nav aria-label="Breadcrumb" class="text-sm text-gray-500 mb-6">
+      <a href="/">Home</a> &gt;
+      {country && <><a href={`/country/${countrySlug}/`}>{country}</a> &gt; </>}
+      <a href={`/city/${citySlug}/`}>{city}</a> &gt; {categoryLabel}
+    </nav>
+    <h1 class="font-bold text-4xl mb-2">{categoryLabel} in {city}, {country}</h1>
+    <p class="text-gray-500 mb-8">{description}</p>
+    <h2 class="font-bold text-2xl mb-4">Top-rated {category} in {city}</h2>
+    <ul>
+      {inCombo.map((l: any) => (
+        <li class="mb-3">
+          <a href={`/${l.id}/`}>{l.data.title}</a>
+          {l.data.rating ? ` — ${l.data.rating}★ (${l.data.review_count || 0} reviews)` : ""}
+          {l.data.address ? ` · ${l.data.address}` : ""}
+          {l.data.phone ? ` · ${l.data.phone}` : ""}
+        </li>
+      ))}
+    </ul>
+    <h2 class="font-bold text-2xl mt-10 mb-4">More in {city}</h2>
+    <ul class="mb-8">
+      <li><a href={`/city/${citySlug}/`}>All businesses in {city}</a></li>
+      {otherCategories.map((cat: any) => (
+        <li><a href={`/city/${citySlug}/category/${cat}/`}>{cat.charAt(0).toUpperCase() + cat.slice(1)} in {city}</a></li>
+      ))}
+      <li><a href={`/category/${category}/`}>All {category} across Europe</a></li>
+    </ul>
+    <h2 class="font-bold text-2xl mt-10 mb-4">{categoryLabel} in other cities</h2>
+    <ul>
+      {sameCategoryOtherCities.map(([s, c]: any) => (
+        <li><a href={`/city/${s}/category/${category}/`}>{categoryLabel} in {c}</a></li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>

@@ -1,0 +1,67 @@
+---
+// The Euro Map — NEW src/pages/city/[city].astro
+// One SEO page per city, linking to every business in that city,
+// every category in that city, its country page, and other cities.
+import { getCollection } from "astro:content";
+import BaseLayout from "@layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const listings = await getCollection("directory");
+  const cities = new Map<string, any>();
+  for (const l of listings) {
+    const city = (l.data as any)?.city;
+    if (!city) continue;
+    const slug = city.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (!cities.has(slug)) cities.set(slug, { city, country: (l.data as any)?.country, countrySlug: ((l.data as any)?.country || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") });
+  }
+  return [...cities.entries()].map(([slug, info]) => ({ params: { city: slug }, props: { ...info } }));
+}
+
+const { city } = Astro.params;
+const { country, countrySlug } = Astro.props as any;
+const all = await getCollection("directory");
+const inCity = all
+  .filter((l: any) => (l.data?.city || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === city)
+  .sort((a: any, b: any) => (b.data?.rating || 0) - (a.data?.rating || 0));
+const categories = [...new Set(inCity.map((l: any) => l.data?.category).filter(Boolean))];
+const otherCities = [...new Set(all.map((l: any) => l.data?.city).filter(Boolean))]
+  .filter((c: any) => c !== city)
+  .slice(0, 10);
+const title = `Best businesses in ${city} | The Euro Map by Aryan Kr`;
+const description = `Find the best-rated businesses in ${city}, ${country} — restaurants, cafes, hotels, gyms and more, with Google ratings, addresses and phone numbers.`;
+---
+
+<BaseLayout title={title} description={description} slug={`city/${city}`}>
+  <main class="max-w-4xl mx-auto py-16 px-4">
+    <nav aria-label="Breadcrumb" class="text-sm text-gray-500 mb-6">
+      <a href="/">Home</a> &gt; {country && <a href={`/country/${countrySlug}/`}>{country}</a>} &gt; {city}
+    </nav>
+    <h1 class="font-bold text-4xl mb-2">Businesses in {city}</h1>
+    <p class="text-gray-500 mb-8">{description} {inCity.length} listings.</p>
+    <h2 class="font-bold text-2xl mb-4">Categories in {city}</h2>
+    <ul class="mb-8">
+      {categories.map((cat: any) => (
+        <li><a href={`/city/${city}/category/${cat}/`}>{cat} in {city}</a></li>
+      ))}
+      <li><a href={`/category/`}>All categories across Europe</a></li>
+    </ul>
+    <h2 class="font-bold text-2xl mb-4">Top-rated in {city}</h2>
+    <ul>
+      {inCity.map((l: any) => (
+        <li class="mb-3">
+          <a href={`/${l.id}/`}>{l.data.title}</a>
+          {l.data.rating ? ` — ${l.data.rating}★ (${l.data.review_count || 0} reviews)` : ""}
+          {l.data.category ? ` · ${l.data.category}` : ""}
+          {l.data.address ? ` · ${l.data.address}` : ""}
+        </li>
+      ))}
+    </ul>
+    <h2 class="font-bold text-2xl mt-10 mb-4">Explore other cities</h2>
+    <ul>
+      {otherCities.map((c: any) => {
+        const s = c.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        return <li><a href={`/city/${s}/`}>{c}</a></li>;
+      })}
+    </ul>
+  </main>
+</BaseLayout>

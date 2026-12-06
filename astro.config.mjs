@@ -1,3 +1,6 @@
+// The Euro Map by Aryan Kr — astro.config.mjs
+// Replacement for astro.config.mjs in ItsAryanKumar/TheEuroMap
+// Only change from the Minted template: site URL -> https://aryankr.com
 // @ts-check
 import { defineConfig, envField } from 'astro/config';
 import vue from '@astrojs/vue';
@@ -9,7 +12,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  site: "https://bestmeditationapps.com",
+  site: "https://aryankr.com",
   integrations: [
     vue(),
     mdx(),

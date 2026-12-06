@@ -1,0 +1,53 @@
+---
+// The Euro Map — NEW src/pages/country/[country].astro
+// One SEO page per country, linking to its cities and top businesses.
+import { getCollection } from "astro:content";
+import BaseLayout from "@layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const listings = await getCollection("directory");
+  const countries = new Map<string, string>();
+  for (const l of listings) {
+    const country = (l.data as any)?.country;
+    if (!country) continue;
+    const slug = country.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    if (!countries.has(slug)) countries.set(slug, country);
+  }
+  return [...countries.entries()].map(([slug, country]) => ({ params: { country: slug }, props: { country } }));
+}
+
+const { country } = Astro.params;
+const { country: countryName } = Astro.props as any;
+const all = await getCollection("directory");
+const inCountry = all
+  .filter((l: any) => (l.data?.country || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") === country)
+  .sort((a: any, b: any) => (b.data?.rating || 0) - (a.data?.rating || 0));
+const cities = [...new Set(inCountry.map((l: any) => l.data?.city).filter(Boolean))];
+const title = `Best businesses in ${countryName} | The Euro Map by Aryan Kr`;
+const description = `Find the best-rated businesses in ${countryName} — restaurants, cafes, hotels, gyms and more, with Google ratings, addresses and phone numbers.`;
+---
+
+<BaseLayout title={title} description={description} slug={`country/${country}`}>
+  <main class="max-w-4xl mx-auto py-16 px-4">
+    <nav aria-label="Breadcrumb" class="text-sm text-gray-500 mb-6"><a href="/">Home</a> &gt; {countryName}</nav>
+    <h1 class="font-bold text-4xl mb-2">Businesses in {countryName}</h1>
+    <p class="text-gray-500 mb-8">{description} {inCountry.length} listings.</p>
+    <h2 class="font-bold text-2xl mb-4">Cities in {countryName}</h2>
+    <ul class="mb-8">
+      {cities.map((c: any) => {
+        const s = c.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        return <li><a href={`/city/${s}/`}>{c}</a></li>;
+      })}
+    </ul>
+    <h2 class="font-bold text-2xl mb-4">Top-rated in {countryName}</h2>
+    <ul>
+      {inCountry.slice(0, 20).map((l: any) => (
+        <li class="mb-3">
+          <a href={`/${l.id}/`}>{l.data.title}</a>
+          {l.data.rating ? ` — ${l.data.rating}★ (${l.data.review_count || 0} reviews)` : ""}
+          {l.data.city ? ` · ${l.data.city}` : ""}
+        </li>
+      ))}
+    </ul>
+  </main>
+</BaseLayout>

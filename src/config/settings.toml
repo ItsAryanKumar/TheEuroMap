@@ -1,89 +1,283 @@
-# available directory themes:
-# spearmint, peppermint, hemingway, brookmint
+# The Euro Map by Aryan Kr — settings.toml
+# Replacement for src/config/settings.toml in ItsAryanKumar/TheEuroMap
+# Site: https://aryankr.com
+
 theme = 'brookmint'
 
 [general]
-title = "Meditation Apps"
+title = "The Euro Map by Aryan Kr"
 logo = ""
-iconLogo = "tabler:coffee"
+iconLogo = "tabler:map"
 
 [general.seo]
-name = "Cafe Directory"
-description = "Find the best nuxt starter kits."
-url = "https://nuxtstarters.com"
+name = "The Euro Map by Aryan Kr"
+description = "Find the best-rated businesses across Europe — restaurants, cafes, hotels, gyms, salons, pubs and services in London, Paris, Berlin, Madrid, Rome, Amsterdam and more, with Google ratings, addresses and phone numbers."
+url = "https://aryankr.com"
 
 [directoryData.source]
-name = "json"    # default, mock, sheets, json
+name = "json"
 links = "normal"
 
 [directoryData.tagPages]
-title = "{0} Apps"
+title = "{0} in Europe"
 
 [directoryData.search]
-placeholder = "Search among {0} listings of this directory :)"
+placeholder = "Search among {0} businesses across Europe :)"
+
+# --- Categories (tags) ---
+[[directoryData.tags]]
+key = "restaurants"
+name = "Restaurants"
+color = "red"
+emoji = "🍽️"
+description = "Restaurants across Europe, with Google ratings, addresses and phone numbers."
 
 [[directoryData.tags]]
-key = "breathing"
-name = "Breathing"
+key = "cafes"
+name = "Cafes"
+color = "amber"
+emoji = "☕"
+description = "Cafes and coffee shops across Europe, with Google ratings and addresses."
+
+[[directoryData.tags]]
+key = "hotels"
+name = "Hotels"
 color = "blue"
-emoji = "👃"
-description = "Breathing techniques are a popular feature in meditation apps."
+emoji = "🏨"
+description = "Hotels across Europe, with Google ratings, addresses and phone numbers."
 
 [[directoryData.tags]]
-key = "sleep"
-name = "Sleep"
+key = "gyms"
+name = "Gyms"
 color = "green"
-emoji = "💤"
-description = "Some apps include music that slowly goes away to help you sleep better and rest."
+emoji = "🏋️"
+description = "Gyms and fitness centres across Europe, with Google ratings and addresses."
 
 [[directoryData.tags]]
-key = "meditation"
-name = "Meditation"
+key = "pubs"
+name = "Pubs"
+color = "yellow"
+emoji = "🍺"
+description = "Pubs and bars across Europe, with Google ratings and addresses."
+
+[[directoryData.tags]]
+key = "salons"
+name = "Salons"
+color = "pink"
+emoji = "💇"
+description = "Hair salons, spas and beauty salons across Europe, with Google ratings and addresses."
+
+[[directoryData.tags]]
+key = "shopping"
+name = "Shopping"
 color = "purple"
-emoji = "🧘‍♂️"
-description = "A meditation for your life. It's a great way to relax and clear your mind. It's also a great way to improve your sleep."
+emoji = "🛍️"
+description = "Shops and shopping destinations across Europe, with Google ratings and addresses."
 
 [[directoryData.tags]]
-key = "yoga"
-name = "Yoga"
-color = "purple"
-emoji = "🧘‍♂️"
-description = "A yoga for your life."
+key = "services"
+name = "Services"
+color = "gray"
+emoji = "🔧"
+description = "Local services across Europe — dentists, plumbers, pharmacies and more — with Google ratings and addresses."
+
+# --- Cities (tags, so each city gets a tag page) ---
+[[directoryData.tags]]
+key = "london"
+name = "London"
+color = "blue"
+emoji = "🇬🇧"
+description = "Businesses in London, United Kingdom."
 
 [[directoryData.tags]]
-key = "timer"
-name = "Timer"
-color = "green"
-emoji = "⏰"
-description = "Timers can be used to track how much you meditate."
+key = "paris"
+name = "Paris"
+color = "blue"
+emoji = "🇫🇷"
+description = "Businesses in Paris, France."
+
+[[directoryData.tags]]
+key = "berlin"
+name = "Berlin"
+color = "blue"
+emoji = "🇩🇪"
+description = "Businesses in Berlin, Germany."
+
+[[directoryData.tags]]
+key = "madrid"
+name = "Madrid"
+color = "blue"
+emoji = "🇪🇸"
+description = "Businesses in Madrid, Spain."
+
+[[directoryData.tags]]
+key = "barcelona"
+name = "Barcelona"
+color = "blue"
+emoji = "🇪🇸"
+description = "Businesses in Barcelona, Spain."
+
+[[directoryData.tags]]
+key = "rome"
+name = "Rome"
+color = "blue"
+emoji = "🇮🇹"
+description = "Businesses in Rome, Italy."
+
+[[directoryData.tags]]
+key = "milan"
+name = "Milan"
+color = "blue"
+emoji = "🇮🇹"
+description = "Businesses in Milan, Italy."
+
+[[directoryData.tags]]
+key = "amsterdam"
+name = "Amsterdam"
+color = "blue"
+emoji = "🇳🇱"
+description = "Businesses in Amsterdam, Netherlands."
+
+[[directoryData.tags]]
+key = "dublin"
+name = "Dublin"
+color = "blue"
+emoji = "🇮🇪"
+description = "Businesses in Dublin, Ireland."
+
+[[directoryData.tags]]
+key = "vienna"
+name = "Vienna"
+color = "blue"
+emoji = "🇦🇹"
+description = "Businesses in Vienna, Austria."
+
+[[directoryData.tags]]
+key = "prague"
+name = "Prague"
+color = "blue"
+emoji = "🇨🇿"
+description = "Businesses in Prague, Czechia."
+
+[[directoryData.tags]]
+key = "lisbon"
+name = "Lisbon"
+color = "blue"
+emoji = "🇵🇹"
+description = "Businesses in Lisbon, Portugal."
+
+[[directoryData.tags]]
+key = "athens"
+name = "Athens"
+color = "blue"
+emoji = "🇬🇷"
+description = "Businesses in Athens, Greece."
+
+[[directoryData.tags]]
+key = "budapest"
+name = "Budapest"
+color = "blue"
+emoji = "🇭🇺"
+description = "Businesses in Budapest, Hungary."
+
+[[directoryData.tags]]
+key = "warsaw"
+name = "Warsaw"
+color = "blue"
+emoji = "🇵🇱"
+description = "Businesses in Warsaw, Poland."
+
+[[directoryData.tags]]
+key = "stockholm"
+name = "Stockholm"
+color = "blue"
+emoji = "🇸🇪"
+description = "Businesses in Stockholm, Sweden."
+
+[[directoryData.tags]]
+key = "copenhagen"
+name = "Copenhagen"
+color = "blue"
+emoji = "🇩🇰"
+description = "Businesses in Copenhagen, Denmark."
+
+[[directoryData.tags]]
+key = "brussels"
+name = "Brussels"
+color = "blue"
+emoji = "🇧🇪"
+description = "Businesses in Brussels, Belgium."
+
+[[directoryData.tags]]
+key = "zurich"
+name = "Zurich"
+color = "blue"
+emoji = "🇨🇭"
+description = "Businesses in Zurich, Switzerland."
+
+[[directoryData.tags]]
+key = "munich"
+name = "Munich"
+color = "blue"
+emoji = "🇩🇪"
+description = "Businesses in Munich, Germany."
+
+[[directoryData.tags]]
+key = "manchester"
+name = "Manchester"
+color = "blue"
+emoji = "🇬🇧"
+description = "Businesses in Manchester, United Kingdom."
+
+[[directoryData.tags]]
+key = "edinburgh"
+name = "Edinburgh"
+color = "blue"
+emoji = "🇬🇧"
+description = "Businesses in Edinburgh, United Kingdom."
+
+[[directoryData.tags]]
+key = "birmingham"
+name = "Birmingham"
+color = "blue"
+emoji = "🇬🇧"
+description = "Businesses in Birmingham, United Kingdom."
 
 [header.banner]
-show = true
-text = "Follow mark_bruderer on twitter."
-link = "https://x.com/intent/follow?screen_name=mark_bruderer"
-brandText = "AI Agent Libraries"
+show = false
+text = "The Euro Map by Aryan Kr — businesses across Europe."
+link = "https://aryankr.com"
+brandText = "The Euro Map"
 
 [header.navbar]
 colorModeSelector = true
 
 [[header.navbar.links]]
-name = "Blog"
-href = "/blog"
+name = "Cities"
+href = "/cities"
 
 [[header.navbar.links]]
-name = "Analytics"
-href = "https://us.posthog.com/shared/vHlGCcSqPjGH4r_QijaXSETtmN9J-g"
-target = "_blank"
+name = "Categories"
+href = "/categories"
+
+[[header.navbar.links]]
+name = "About"
+href = "/about"
+
+[[header.navbar.links]]
+name = "FAQ"
+href = "/faq"
+
+[[header.navbar.links]]
+name = "Contact"
+href = "/contact"
 
 [header.actionButton]
-text = "Submit an app"
-href = "https://tally.so"
+text = "Submit a business"
+href = "https://aryankr.com/submit"
 
 [footer]
-description = "Best directory for my niche."
+description = "The Euro Map by Aryan Kr — the best-rated businesses across Europe, with Google ratings, addresses and phone numbers."
 
 [footer.socials.x]
-link = "https://x.com/mark_bruderer"
-
-[footer.socials.youtube]
-link = "https://www.youtube.com/@mark_hacks"
+link = "https://x.com/"

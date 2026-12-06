@@ -1,7 +1,12 @@
 ---
+// The Euro Map — src/layouts/Listing.astro (replacement)
+// Minted Listing layout + breadcrumbs, rating/address/phone,
+// Google Maps directions link, and a related-businesses section
+// for internal backlinks. `related` and `jsonLd` come from
+// src/pages/[...slug].astro (see slug-page.astro in this folder).
 import BaseLayout from "./BaseLayout.astro";
 import AppProse from "../components/app/Prose.astro";
-const { frontmatter, slug } = Astro.props;
+const { frontmatter, slug, related, jsonLd } = Astro.props;
 import themeConfig from "@util/themeConfig";
 import { Icon } from "astro-icon/components";
 import AppShell from "@components/app/AppShell.astro";
@@ -16,41 +21,78 @@ const description = frontmatter?.description;
 const linkText = link?.replace(/^https?:\/\//, "");
 const pageHeader = themeConfig.listings.pageHeader;
 const sidebar = config.layout.sidebar;
+
+const citySlug = (frontmatter?.city || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const countrySlug = (frontmatter?.country || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const categorySlug = (frontmatter?.category || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const mapsUrl = frontmatter?.address
+  ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(frontmatter.title + " " + frontmatter.address)}`
+  : null;
+const stars = frontmatter?.rating ? "★".repeat(Math.round(frontmatter.rating)) : "";
 ---
 
 <BaseLayout title={title} description={description} slug={slug}>
+  {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
   {
     sidebar ? (
       <SidebarShell showSidebar={false}>
         <div class="max-w-2xl w-full mx-auto py-20">
+          <nav aria-label="Breadcrumb" class="text-sm text-gray-500 mb-6">
+            <a href="/">Home</a>
+            {frontmatter?.country && <> &gt; <a href={`/country/${countrySlug}/`}>{frontmatter.country}</a></>}
+            {frontmatter?.city && <> &gt; <a href={`/city/${citySlug}/`}>{frontmatter.city}</a></>}
+            {frontmatter?.category && <> &gt; <a href={`/category/${categorySlug}/`}>{frontmatter.category}</a></>}
+          </nav>
           {pageHeader == "title" && (
-            <TitleHeader
-              title={title}
-              description={description}
-              link={link}
-              linkText={linkText}
-              image={frontmatter.image}
-            />
+            <TitleHeader title={title} description={description} link={link} linkText={linkText} image={frontmatter.image} />
+          )}
+          {frontmatter?.rating && (
+            <p class="mt-4 text-lg">
+              {stars} {frontmatter.rating} ({frontmatter.review_count || 0} Google reviews)
+              {frontmatter?.city && <> · <a href={`/city/${citySlug}/`}>{frontmatter.city}</a></>}
+              {frontmatter?.category && <> · <a href={`/category/${categorySlug}/`}>{frontmatter.category}</a></>}
+            </p>
+          )}
+          {frontmatter?.address && <p class="mt-2">{frontmatter.address}</p>}
+          {frontmatter?.phone && <p class="mt-1">Phone: <a href={`tel:${frontmatter.phone}`}>{frontmatter.phone}</a></p>}
+          {mapsUrl && <p class="mt-1"><a href={mapsUrl} target="_blank" rel="noopener">Get directions on Google Maps</a></p>}
+          {frontmatter?.category && frontmatter?.city && (
+            <p class="mt-4"><a href={`/city/${citySlug}/category/${categorySlug}/`}>More {frontmatter.category} in {frontmatter.city}</a></p>
           )}
           <AppProse>
             <slot />
           </AppProse>
+          {related && related.length > 0 && (
+            <section class="mt-12">
+              <h2 class="font-bold text-2xl mb-4">Related businesses</h2>
+              <ul>
+                {related.map((r: any) => (
+                  <li class="mb-2">
+                    <a href={`/${r.id}/`}>{r.title}</a>
+                    {r.rating ? ` — ${r.rating}★ (${r.review_count || 0} reviews)` : ""}
+                    {r.city ? ` · ${r.city}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </SidebarShell>
     ) : (
       <AppShell>
         <div class="max-w-2xl w-full mx-auto py-20">
+          <nav aria-label="Breadcrumb" class="text-sm text-gray-500 mb-6">
+            <a href="/">Home</a>
+            {frontmatter?.country && <> &gt; <a href={`/country/${countrySlug}/`}>{frontmatter.country}</a></>}
+            {frontmatter?.city && <> &gt; <a href={`/city/${citySlug}/`}>{frontmatter.city}</a></>}
+            {frontmatter?.category && <> &gt; <a href={`/category/${categorySlug}/`}>{frontmatter.category}</a></>}
+          </nav>
           {pageHeader == "title" && (
             <div class="mb-10">
               <div class="flex justify-between items-center">
-                <h1 class="font-bold text-4xl text-gray-900 dark:text-gray-50">
-                  {title}
-                </h1>
+                <h1 class="font-bold text-4xl text-gray-900 dark:text-gray-50">{title}</h1>
                 {link && (
-                  <a
-                    class="inline-flex items-center gap-1 font-medium text-gray-800 dark:text-gray-100"
-                    href={link}
-                  >
+                  <a class="inline-flex items-center gap-1 font-medium text-gray-800 dark:text-gray-100" href={link}>
                     {linkText}
                     <Icon name="tabler:arrow-up-right" />
                   </a>
@@ -59,9 +101,33 @@ const sidebar = config.layout.sidebar;
               <p class="text-gray-400 mt-2.5">{description}</p>
             </div>
           )}
+          {frontmatter?.rating && (
+            <p class="mt-4 text-lg">
+              {stars} {frontmatter.rating} ({frontmatter.review_count || 0} Google reviews)
+              {frontmatter?.city && <> · <a href={`/city/${citySlug}/`}>{frontmatter.city}</a></>}
+              {frontmatter?.category && <> · <a href={`/category/${categorySlug}/`}>{frontmatter.category}</a></>}
+            </p>
+          )}
+          {frontmatter?.address && <p class="mt-2">{frontmatter.address}</p>}
+          {frontmatter?.phone && <p class="mt-1">Phone: <a href={`tel:${frontmatter.phone}`}>{frontmatter.phone}</a></p>}
+          {mapsUrl && <p class="mt-1"><a href={mapsUrl} target="_blank" rel="noopener">Get directions on Google Maps</a></p>}
           <AppProse>
             <slot />
           </AppProse>
+          {related && related.length > 0 && (
+            <section class="mt-12">
+              <h2 class="font-bold text-2xl mb-4">Related businesses</h2>
+              <ul>
+                {related.map((r: any) => (
+                  <li class="mb-2">
+                    <a href={`/${r.id}/`}>{r.title}</a>
+                    {r.rating ? ` — ${r.rating}★ (${r.review_count || 0} reviews)` : ""}
+                    {r.city ? ` · ${r.city}` : ""}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </AppShell>
     )

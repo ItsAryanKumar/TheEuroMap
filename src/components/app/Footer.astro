@@ -1,4 +1,12 @@
 ---
+// The Euro Map — src/components/app/Footer.astro (replacement)
+// Fixes two template bugs: the Legal links were swapped
+// (Privacy Policy pointed at /legal/terms-of-service and vice versa)
+// and pointed at /legal/... pages that do not exist.
+// This version links every standard page, in the footer on every page:
+// About, FAQ, Submit a Business, Advertise With Us, Contact Us,
+// Terms of Service, Privacy Policy, Disclaimer — plus top cities
+// and categories. Terms/Privacy are in the Legal column on every page.
 import AppLogo from "./Logo.astro";
 import { Icon } from "astro-icon/components";
 import config from "@util/themeConfig";
@@ -10,29 +18,37 @@ const navigation = [
   {
     title: "Directory",
     links: [
-      { title: "Submit", link: "/submit" },
-      { title: "Advertise", link: "/advertise" },
+      { title: "About Us", link: "/about" },
+      { title: "Submit a Business", link: "/submit" },
+      { title: "Advertise With Us", link: "/advertise" },
+      { title: "FAQ", link: "/faq" },
+    ],
+  },
+  {
+    title: "Top Cities",
+    links: [
+      { title: "London", link: "/city/london" },
+      { title: "Paris", link: "/city/paris" },
+      { title: "Berlin", link: "/city/berlin" },
+      { title: "Madrid", link: "/city/madrid" },
     ],
   },
   {
     title: "Categories",
-    links: config.directoryData.tags
-      ?.filter((e) => e && e.name)
-      .map((e) => ({
-        title: e.name,
-        link: `/tags/${e.key}`,
-      }))
-      .slice(0, 4),
-  },
-  {
-    title: "Blog",
-    links: [{ title: "Articles", link: "/blog" }],
+    links: [
+      { title: "Restaurants", link: "/category/restaurants" },
+      { title: "Cafes", link: "/category/cafes" },
+      { title: "Hotels", link: "/category/hotels" },
+      { title: "Gyms", link: "/category/gyms" },
+    ],
   },
   {
     title: "Legal",
     links: [
-      { title: "Privacy Policy", link: "/legal/terms-of-service" },
-      { title: "Terms of Service", link: "/legal/privacy-policy" },
+      { title: "Terms of Service", link: "/terms" },
+      { title: "Privacy Policy", link: "/privacy" },
+      { title: "Disclaimer", link: "/disclaimer" },
+      { title: "Contact Us", link: "/contact" },
     ],
   },
 ];
@@ -47,6 +63,7 @@ const navigation = [
     <div class="xl:grid xl:grid-cols-3 xl:gap-8">
       <div class="space-y-8">
         <AppLogo />
+        <p class="text-sm leading-6 text-gray-500">{config.footer.description}</p>
         <div class="flex space-x-6">
           {
             socials.map((item, index) => (

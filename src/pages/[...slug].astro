@@ -1,4 +1,8 @@
 ---
+// The Euro Map — src/pages/[...slug].astro (replacement)
+// Same routing as Minted (every directory entry renders at /<id>/),
+// plus: loads all listings, computes 3-5 related businesses for
+// internal backlinks, and builds LocalBusiness JSON-LD for SEO.
 import { getCollection } from "astro:content";
 import Wide from "@layouts/Wide.astro";
 import Listing from "@layouts/Listing.astro";
@@ -7,17 +11,73 @@ import Sidebar from "@layouts/Sidebar.astro";
 import Landing from "@layouts/Landing.astro";
 import { getRootPages } from "@lib/getRootPages";
 
-// Fetch all listings and pages
 const { slug } = Astro.params;
-const { entry } = Astro.props;
+const { entry, related } = Astro.props;
 
 const { Content } = await render(entry);
 
 export async function getStaticPaths() {
-  return await getRootPages();
+  const allListings = await getCollection("directory");
+  const allPages = await getCollection("pages");
+  const combined = allListings.concat(allPages as never);
+
+  return combined.map((entry: any) => {
+    let mySlug: string = entry.id;
+    if (mySlug === "index") mySlug = "/";
+    // Related businesses: same city first, then same category in the
+    // same country, then same category Europe-wide. Max 5, never itself.
+    let related: any[] = [];
+    const d: any = entry.data || {};
+    if (d.city || d.category) {
+      const sameCity = allListings.filter(
+        (o: any) => o.id !== entry.id && d.city && o.data?.city === d.city
+      );
+      const sameCategory = allListings.filter(
+        (o: any) =>
+          o.id !== entry.id &&
+          d.category &&
+          o.data?.category === d.category &&
+          o.data?.city !== d.city
+      );
+      related = [...sameCity, ...sameCategory]
+        .sort((a: any, b: any) => (b.data?.rating || 0) - (a.data?.rating || 0))
+        .slice(0, 5)
+        .map((o: any) => ({
+          id: o.id,
+          title: o.data?.title,
+          rating: o.data?.rating,
+          review_count: o.data?.review_count,
+          city: o.data?.city,
+          category: o.data?.category,
+        }));
+    }
+    return { params: { slug: mySlug }, props: { entry, related } };
+  });
 }
 
 const landingView = !slug || slug === "blog";
+
+// LocalBusiness JSON-LD for business pages (only when the entry
+// has a city — i.e. it is a business listing, not a static page).
+const d: any = entry.data || {};
+const jsonLd =
+  d.city && d.title
+    ? {
+        "@context": "https://schema.org",
+        "@type": "LocalBusiness",
+        name: d.title,
+        description: d.description,
+        address: d.address
+          ? { "@type": "PostalAddress", streetAddress: d.address, addressLocality: d.city, addressCountry: d.country }
+          : undefined,
+        telephone: d.phone || undefined,
+        url: d.link || undefined,
+        aggregateRating:
+          d.rating && d.review_count
+            ? { "@type": "AggregateRating", ratingValue: d.rating, reviewCount: d.review_count }
+            : undefined,
+      }
+    : null;
 ---
 
 {
@@ -26,7 +86,7 @@ const landingView = !slug || slug === "blog";
       <Content />
     </Landing>
   ) : (
-    <Listing frontmatter={entry.data} slug={slug}>
+    <Listing frontmatter={entry.data} slug={slug} related={related} jsonLd={jsonLd}>
       <Content />
     </Listing>
   )

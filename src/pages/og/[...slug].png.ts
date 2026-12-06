@@ -60,7 +60,7 @@ export async function GET({ params }: Props) {
   const image = postCover ? {
     type: 'img',
     props: {
-      src: postCover.buffer,
+      src: postCover.buffer.slice(postCover.byteOffset, postCover.byteOffset + postCover.byteLength),
     },
   } :               {
     type: 'div',
@@ -145,12 +145,12 @@ export async function GET({ params }: Props) {
     fonts: [
       {
         name: 'Gabarito Bold',
-        data: GabartitoSansBold.buffer,
+        data: GabartitoSansBold.buffer.slice(GabartitoSansBold.byteOffset, GabartitoSansBold.byteOffset + GabartitoSansBold.byteLength),
         style: 'normal',
       },
       {
         name: 'Gabarito Regular',
-        data: GabaritoSansRegular.buffer,
+        data: GabaritoSansRegular.buffer.slice(GabaritoSansRegular.byteOffset, GabaritoSansRegular.byteOffset + GabaritoSansRegular.byteLength),
         style: 'normal',
       },
     ],
